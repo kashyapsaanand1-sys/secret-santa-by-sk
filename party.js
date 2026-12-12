@@ -47,13 +47,14 @@ export function readForm() {
 }
 export function drawTicket(cv, code, p) {
   const c = cv.getContext("2d"), W = cv.width = 1000, H = cv.height = 420, rr = (x, y, w, h, r, f, s) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); c.lineWidth = 6; c.strokeStyle = s; c.stroke(); };
-  c.clearRect(0, 0, W, H); rr(6, 6, W - 12, H - 12, 36, "#fff6dd", "#16231d"); rr(6, 6, W - 12, 96, [36, 36, 0, 0], "#c8102e", "#16231d");
+  c.clearRect(0, 0, W, H); rr(6, 6, W - 12, H - 12, 36, "#fff6dd", "#16231d"); rr(6, 6, W - 12, 96, [36, 36, 0, 0], "#e0445f", "#16231d");
+  [800, 850, 900].forEach(x => { c.fillStyle = "#fff"; c.beginPath(); c.moveTo(x, 20); c.lineTo(x + 24, 80); c.lineTo(x - 24, 80); c.fill(); });
   c.fillStyle = "#fff"; c.font = "700 40px 'Space Grotesk',sans-serif"; c.fillText("NORTH POLE EXPRESS", 40, 70); c.font = "700 22px 'Space Grotesk',sans-serif"; c.textAlign = "right"; c.fillText("BOARDING PASS", 680, 68); c.textAlign = "left";
   const f = (l, v, x, y) => { c.fillStyle = "#587064"; c.font = "700 16px 'Plus Jakarta Sans',sans-serif"; c.fillText(l, x, y); c.fillStyle = "#16231d"; c.font = "700 28px 'Space Grotesk',sans-serif"; c.fillText(String(v).slice(0, 17), x, y + 34); };
   f("PARTY", p.name, 40, 150); f("DEPARTS", p.date || "TBA", 380, 150); f("BUDGET", fmt(p), 40, 245); f("THEME", p.theme || "Open", 380, 245); f("PICKUP", p.note || "See group chat", 40, 340);
   c.fillStyle = "#587064"; c.font = "600 15px 'Plus Jakarta Sans',sans-serif"; c.fillText(rules(p).slice(0, 38), 380, 350);
   c.setLineDash([12, 10]); c.strokeStyle = "#16231d"; c.lineWidth = 3; c.beginPath(); c.moveTo(710, 112); c.lineTo(710, H - 22); c.stroke(); c.setLineDash([]);
-  c.fillStyle = "#587064"; c.font = "700 16px 'Plus Jakarta Sans',sans-serif"; c.fillText("PARTY CODE", 745, 150); c.fillStyle = "#c8102e"; c.font = "700 54px 'Space Grotesk',sans-serif"; c.fillText(code, 740, 215);
+  c.fillStyle = "#587064"; c.font = "700 16px 'Plus Jakarta Sans',sans-serif"; c.fillText("PARTY CODE", 745, 150); c.fillStyle = "#e0445f"; c.font = "700 54px 'Space Grotesk',sans-serif"; c.fillText(code, 740, 215);
   let s = 7; for (const ch of code) s = s * 31 + ch.charCodeAt(0); c.fillStyle = "#16231d"; for (let i = 0; i < 30; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; c.fillRect(745 + i * 8, 255, 2 + (s % 4), 95); }
   c.fillStyle = "#0e6b4d"; c.font = "700 14px 'Plus Jakarta Sans',sans-serif"; c.fillText("Secret Santa by Saanand Kashyap", 40, H - 24);
 }

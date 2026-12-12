@@ -8,7 +8,7 @@ const S = { user: null, prof: null, view: "dash", tab: "in", code: null, party: 
 const app = $("#app"), menu = $("#menu");
 $("#logo").onclick = () => { if (S.user) menu.hidden = !menu.hidden; };
 armTrigger(() => !!S.user, () => { menu.hidden = true; });
-const PH = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 16%27%3E%3Crect width=%2732%27 height=%2716%27 fill=%27%230e6b4d%27/%3E%3Ccircle cx=%2716%27 cy=%278%27 r=%274%27 fill=%27%23d71b35%27/%3E%3C/svg%3E";
+const PH = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 16%27%3E%3Crect width=%2732%27 height=%2716%27 fill=%27%23dff1e6%27/%3E%3Cpath d=%27M16 2 21 10H11zM16 6 23 14H9z%27 fill=%27%232c8c68%27/%3E%3C/svg%3E";
 document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && !i.dataset.f) { i.dataset.f = 1; i.src = PH; } }, true);
 const th = $("#theme"), setTheme = t => { document.documentElement.dataset.theme = t; localStorage.setItem("ssTheme", t); th.textContent = t === "dark" ? "Light mode" : "Dark mode"; };
 setTheme(localStorage.getItem("ssTheme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
