@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Secret Santa by Saanand Kashyap</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("ssTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css"></head><body>
-<header><button id="logo" aria-label="Open party menu"><img src="./assets/santa.svg" width="40" height="40" alt=""><b>Secret Santa</b></button>
-<span class="by">by Saanand Kashyap</span><span class="sp"></span><button id="theme" class="ghost">Dark mode</button><button id="out" class="ghost" hidden>Sign out</button>
-<div id="menu" class="pop" hidden><input id="jc" maxlength="6" placeholder="Party code"><button data-act="join">Join Party</button><button class="alt" data-act="newparty">Create Party</button></div></header>
+<header><button id="logo" class="plain" aria-label="Menu"><img src="./assets/santa.svg" width="40" height="40" alt=""><b>Secret Santa</b></button>
+<span class="by">by Saanand Kashyap</span><span class="sp"></span><button id="menuBtn" class="ghost" hidden>Menu</button><button id="theme" class="ghost" aria-label="Switch theme">Dark mode</button><button id="out" class="ghost" hidden>Sign out</button></header>
 <main id="app"></main><div id="modal" hidden></div><div id="toast"></div>
 <script type="module" src="./app.js"></script></body></html>
