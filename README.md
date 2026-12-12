@@ -6,8 +6,10 @@ Static app: HTML/CSS/vanilla JS + Firebase Auth & Firestore. Unzip into your Git
 2. Authentication → Settings → Authorized domains → add `<your-username>.github.io`.
 3. Firestore Database → create database, then paste the rules below into the Rules tab.
 4. Register on the live site, then in Firestore `users/{your uid}` set `role` to `super_admin`.
-5. Super admin: sign in normally, click the Santa logo 9 times within 5 seconds, then enter the Santa Elves Code and your account password. The code is the `ELVES_CODE` constant in `super-admin.js` (default `ELVES2026`); change it before deploying.
+5. Super admin: sign in normally, click the word "party" or "parties" on the dashboard 7 times within 5 seconds, then enter the Santa Elves Code and your account password. The code is the `ELVES_CODE` constant in `super-admin.js` (default `ELVES2026`); change it before deploying.
 6. Dummy accounts use `@example.test` emails and are created through a secondary Firebase Auth instance, so you stay signed in.
+
+Images: put festive images in `./assets/` and link them with relative paths (broken images fall back to a placeholder). A party can also use any image URL as its cover. Light and dark themes are saved in `localStorage`.
 
 ## Firestore rules
 ```

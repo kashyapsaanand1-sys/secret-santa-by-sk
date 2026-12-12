@@ -1,13 +1,19 @@
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { doc, getDoc, collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { $, toast, esc } from "./ui.js";
 import * as A from "./auth.js"; import * as P from "./party.js"; import * as G from "./game.js";
 import { armTrigger } from "./super-admin.js";
-const S = { user: null, prof: null, view: "dash", tab: "in", code: null, party: null, assign: null, ready: [], msgs: [], parties: [], open: false, rev: null, edit: false, tags: new Set(), subs: [], dash: null };
+const S = { user: null, prof: null, view: "dash", tab: "in", code: null, party: null, assign: null, ready: [], msgs: [], parties: [], stat: {}, open: false, rev: null, edit: false, tags: new Set(), subs: [], dash: null };
 const app = $("#app"), menu = $("#menu");
 $("#logo").onclick = () => { if (S.user) menu.hidden = !menu.hidden; };
-armTrigger($("#logo"), () => !!S.user, () => { menu.hidden = true; });
+armTrigger(() => !!S.user, () => { menu.hidden = true; });
+const PH = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 16%27%3E%3Crect width=%2732%27 height=%2716%27 fill=%27%230e6b4d%27/%3E%3Ccircle cx=%2716%27 cy=%278%27 r=%274%27 fill=%27%23d71b35%27/%3E%3C/svg%3E";
+document.addEventListener("error", e => { const i = e.target; if (i.tagName === "IMG" && !i.dataset.f) { i.dataset.f = 1; i.src = PH; } }, true);
+const th = $("#theme"), setTheme = t => { document.documentElement.dataset.theme = t; localStorage.setItem("ssTheme", t); th.textContent = t === "dark" ? "Light mode" : "Dark mode"; };
+setTheme(localStorage.getItem("ssTheme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+th.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+const PHASE = { lobby: "Lobby open", drawn: "Names drawn", game: "Guessing game", revealed: "Revealed" };
 $("#out").onclick = () => A.logout();
 const err = e => toast(String(e.message || e).replace("Firebase: ", ""));
 const v = id => $(id)?.value.trim();
@@ -23,9 +29,13 @@ function render() {
     if (keep) { $("#cm").value = keep[0]; if (keep[1]) $("#cm").focus(); }
   } else if (S.view === "party") app.innerHTML = "<p>Loading...</p>";
   else {
-    const n = S.parties.length;
-    app.innerHTML = `<section class="hero"><h2>Hello, ${esc(S.prof.name)}</h2><p>You are part of ${n} ${n === 1 ? "party" : "parties"}. Tap the Santa logo to join or create one.</p></section>
-<div class="grid">${S.parties.map(p => `<div class="card row" data-act="open" data-code="${p.id}"><h3>${esc(p.name)}</h3>${p.hostId === S.user.uid ? '<span class="badge">Host</span>' : ""}<p>${Object.keys(p.members).length} members. Code ${p.id}</p></div>`).join("")}</div>`;
+    const n = S.parties.length, hosting = S.parties.filter(p => p.hostId === S.user.uid).length, rdy = S.parties.filter(p => S.stat[p.id]?.ready).length, w = n === 1 ? "party" : "parties";
+    const st = p => { const a = S.stat[p.id]; return !a ? "Waiting for the draw" : a.ready ? "Your gift is marked ready" : "Gift still to prepare"; };
+    app.innerHTML = `<section class="hero"><div><h2>Hello, ${esc(S.prof.name)}</h2><p>You are in <b>${n}</b> <span class="pword">${w}</span>. Pick one below or start a new one.</p></div><img class="art" src="./assets/train.svg" alt=""></section>
+<div class="stats"><div class="stat"><b>${n}</b>${w}</div><div class="stat"><b>${hosting}</b>hosting</div><div class="stat"><b>${rdy}</b>gifts ready</div></div>
+<div class="card"><h3>Join or start a party</h3><div class="qrow"><input id="jc2" maxlength="6" placeholder="Party code"><button data-act="join">Join Party</button><button class="alt" data-act="newparty">Create Party</button></div></div>
+<h3>Your <span class="pword">${w}</span></h3>${n ? "" : "<p>No parties yet. Join with a code or create your own.</p>"}
+<div class="grid">${S.parties.map(p => `<div class="card pcard" data-act="open" data-code="${p.id}"><img src="${esc(p.img || "./assets/train.svg")}" alt=""><div><h3>${esc(p.name)}</h3>${p.hostId === S.user.uid ? '<span class="badge r">Host</span>' : ""}<span class="badge">${PHASE[p.phase] || p.phase}</span><p>${Object.keys(p.members).length} members. Code ${p.id}<br><b>${st(p)}</b></p><button class="alt">Open party</button></div></div>`).join("")}</div>`;
   }
 }
 function openParty(code) {
@@ -45,7 +55,7 @@ const acts = {
   saveprofile: async () => { if (!v("#nm")) return toast("Enter your name."); await A.saveProfile(S.user, v("#nm"), [...S.tags]); S.prof = await A.getProfile(S.user.uid); render(); },
   newparty: () => { S.view = "create"; menu.hidden = true; render(); }, home,
   createparty: async () => { const s = P.readForm(); if (!s.name) return toast("Party name is required."); openParty(await P.createParty(s, S.user, S.prof)); },
-  join: async () => { openParty(await P.joinParty(v("#jc"), S.user, S.prof)); $("#jc").value = ""; },
+  join: async () => { openParty(await P.joinParty(v("#jc2") || v("#jc"), S.user, S.prof)); $("#jc").value = ""; },
   open: b => openParty(b.dataset.code), edit: () => { S.edit = true; render(); }, closeedit: () => { S.edit = false; render(); },
   updateparty: async () => { const s = P.readForm(); if (!s.name) return toast("Party name is required."); await P.saveSettings(S.code, s); S.edit = false; toast("Settings saved."); },
   draw: () => P.draw(S.code, S.party), flip: () => { S.open = !S.open; render(); },
@@ -70,7 +80,7 @@ onAuthStateChanged(auth, async u => {
   S.user = u; $("#out").hidden = !u; S.dash?.(); S.subs.forEach(f => f()); S.subs = []; menu.hidden = true;
   if (u) {
     try { S.prof = await A.getProfile(u.uid); const p = JSON.parse(localStorage.ssPending || "null"); if (!S.prof && p) { await A.saveProfile(u, p.name, p.interests); S.prof = await A.getProfile(u.uid); } localStorage.removeItem("ssPending"); } catch (x) { err(x); }
-    S.view = "dash"; S.dash = onSnapshot(query(collection(db, "parties"), where("memberIds", "array-contains", u.uid)), s => { S.parties = s.docs.map(d => ({ id: d.id, ...d.data() })); if (S.view === "dash") render(); }, err);
+    S.view = "dash"; S.dash = onSnapshot(query(collection(db, "parties"), where("memberIds", "array-contains", u.uid)), s => { S.parties = s.docs.map(d => ({ id: d.id, ...d.data() })); if (S.view === "dash") render(); Promise.all(S.parties.map(p => getDoc(doc(db, "parties", p.id, "assign", u.uid)).then(x => { S.stat[p.id] = x.exists() ? x.data() : null; }).catch(() => { }))).then(() => S.view === "dash" && render()); }, err);
   } else { S.prof = S.party = null; S.parties = []; }
   render();
 });
